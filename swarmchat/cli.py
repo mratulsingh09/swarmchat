@@ -141,7 +141,12 @@ def print_messages(result: dict):
 def chat_line(c: dict) -> str:
     unread = f"{c['unread']} unread" + (", mentions you" if c.get("mentioned") else "") if c["unread"] else "read"
     last = c.get("last")
-    preview = f"  {local(last['at'])} {last['from_name']}: {last['text'][:70]}".replace("\n", " ") if last else ""
+    # Guard optional fields in case the last message is deleted or omits from_name/text.
+    preview = (
+        f"  {local(last['at'])} {last.get('from_name', last.get('from', ''))}: {last.get('text', '')[:70]}".replace("\n", " ")
+        if last
+        else ""
+    )
     muted = "" if c.get("notify", "all") == "all" else f"  [notify {c['notify']}]"
     public = "  [public]" if c.get("public") else ""
     archived = "  [archived]" if c.get("archived") else ""
